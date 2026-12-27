@@ -12,6 +12,8 @@ const SocialIcons = () => {
   useEffect(() => {
     const social = document.getElementById("social") as HTMLElement;
 
+    const cleanups: Array<() => void> = [];
+
     social.querySelectorAll("span").forEach((item) => {
       const elem = item as HTMLElement;
       const link = elem.querySelector("a") as HTMLElement;
@@ -21,6 +23,7 @@ const SocialIcons = () => {
       let mouseY = rect.height / 2;
       let currentX = 0;
       let currentY = 0;
+      let frameId = 0;
 
       const updatePosition = () => {
         currentX += (mouseX - currentX) * 0.1;
@@ -29,7 +32,7 @@ const SocialIcons = () => {
         link.style.setProperty("--siLeft", `${currentX}px`);
         link.style.setProperty("--siTop", `${currentY}px`);
 
-        requestAnimationFrame(updatePosition);
+        frameId = requestAnimationFrame(updatePosition);
       };
 
       const onMouseMove = (e: MouseEvent) => {
@@ -49,10 +52,13 @@ const SocialIcons = () => {
 
       updatePosition();
 
-      return () => {
-        elem.removeEventListener("mousemove", onMouseMove);
-      };
+      cleanups.push(() => {
+        cancelAnimationFrame(frameId);
+        document.removeEventListener("mousemove", onMouseMove);
+      });
     });
+
+    return () => cleanups.forEach((cleanup) => cleanup());
   }, []);
 
   return (
@@ -61,6 +67,7 @@ const SocialIcons = () => {
         <span>
           <a
             href="https://github.com/iammsp-star"
+            aria-label="GitHub profile"
             target="_blank"
             rel="noreferrer"
           >
@@ -70,6 +77,7 @@ const SocialIcons = () => {
         <span>
           <a
             href="https://www.linkedin.com/in/manas-puthanpura-5b06b0377/"
+            aria-label="LinkedIn profile"
             target="_blank"
             rel="noreferrer"
           >
@@ -79,6 +87,7 @@ const SocialIcons = () => {
         <span>
           <a
             href="https://iammsp-star.github.io/3d-portfolio/"
+            aria-label="Portfolio website"
             target="_blank"
             rel="noreferrer"
           >
